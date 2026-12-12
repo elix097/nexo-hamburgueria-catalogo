@@ -18,7 +18,7 @@
 </head>
 <body>
 <header class="topbar"><div class="brand">BRASA<span>.</span>BURGER</div><div class="top-note">FEITO NA BRASA. FEITO PRA VOCÊ.</div><button class="cart-button" onclick="openCart()">Sacola <span id="cart-count">0</span></button></header>
-<section class="hero"><video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="brasa-burger-hero.mp4" type="video/mp4"></video><div class="hero-content"><div class="eyebrow">Hambúrguer artesanal</div><h1>O SABOR<br>QUE <em>MARCA.</em></h1><p>Ingredientes selecionados, combinação de respeito e aquele sabor irresistível a cada mordida.</p><a class="hero-link" href="#cardapio">VER CARDÁPIO ↓</a></div></section>
+<section class="hero"><video class="hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true"><source src="brasa-burger-hero.mp4" type="video/mp4"></video><div class="hero-content"><div class="eyebrow">Hambúrguer artesanal</div><h1>O SABOR<br>QUE <em>MARCA.</em></h1><p>Ingredientes selecionados, combinação de respeito e aquele sabor irresistível a cada mordida.</p><a class="hero-link" href="#cardapio">VER CARDÁPIO ↓</a></div></section>
 <main class="section" id="cardapio"><div class="section-head"><div><div class="eyebrow">Escolha seus favoritos</div><h2>Nosso cardápio</h2><p>Preparado na hora, do nosso jeito.</p></div></div><nav class="categories" id="categories"></nav><div class="products" id="products"></div></main>
 <footer class="footer"><strong>BRASA BURGER</strong><p>Uma experiência saborosa em cada pedido.</p><p>Catálogo demonstrativo criado pela Nexo Digital.</p></footer>
 <div class="overlay" id="product-modal"><div class="dialog"><div class="dialog-head"><h3 id="modal-title">Produto</h3><button class="close" onclick="closeModal()">×</button></div><img id="modal-img" alt=""><p id="modal-desc"></p><div class="field"><label for="modal-notes">Observações ou adicionais</label><input id="modal-notes" placeholder="Ex.: sem cebola, molho extra..."></div><div class="qty-row"><button onclick="changeModalQty(-1)">−</button><strong id="modal-qty">1</strong><button onclick="changeModalQty(1)">+</button></div><button class="primary" onclick="addToCart()">ADICIONAR À SACOLA</button></div></div>
@@ -52,6 +52,28 @@ function renderCart(){const el=document.getElementById("cart-items");if(!cart.le
 function removeItem(n){cart.splice(n,1);updateCart();renderCart()}
 function checkout(){if(!cart.length){alert("Adicione pelo menos um produto à sacola.");return}if(!document.getElementById("customer-name").value.trim()){alert("Informe seu nome para continuar.");return}if(!/^\d{12,13}$/.test(WHATSAPP_NUMBER)){alert("O catálogo está pronto para demonstração. Na publicação, vamos configurar o WhatsApp da hamburgueria.");return}const name=document.getElementById("customer-name").value.trim(),notes=document.getElementById("order-notes").value.trim();let msg="Olá! Meu nome é "+name+". Gostaria de fazer este pedido:\n\n"+cart.map(i=>i.qty+"x "+i.name+" — "+money(i.price*i.qty)+(i.note?"\nObs.: "+i.note:"")).join("\n\n")+"\n\nTotal: "+money(cart.reduce((s,i)=>s+i.price*i.qty,0))+(notes?"\nObservações: "+notes:"");window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank")}
 renderCategories();renderProducts();
+
+// Reforça o autoplay do vídeo principal em navegadores móveis.
+const heroVideo = document.querySelector(".hero-video");
+if (heroVideo) {
+  heroVideo.muted = true;
+  heroVideo.defaultMuted = true;
+  heroVideo.playsInline = true;
+  const startHeroVideo = () => {
+    const playback = heroVideo.play();
+    if (playback && typeof playback.catch === "function") {
+      playback.catch(() => {
+        // O navegador pode adiar o autoplay até permitir reprodução.
+      });
+    }
+  };
+  heroVideo.addEventListener("loadeddata", startHeroVideo, { once: true });
+  heroVideo.addEventListener("canplay", startHeroVideo, { once: true });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && heroVideo.paused) startHeroVideo();
+  });
+  startHeroVideo();
+}
 </script>
 </body>
 </html>
